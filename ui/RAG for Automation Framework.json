@@ -1,0 +1,546 @@
+{
+  "name": "RAG for Automation Framework",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "automation_framework_docs"
+        }
+      },
+      "id": "8cfe9a73-0c6e-40a6-afd1-9d6a289a017f",
+      "name": "Insert into Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        -928,
+        3392
+      ]
+    },
+    {
+      "parameters": {
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "id": "754d44e1-e9b6-4c37-9324-6cfe06d7a8e6",
+      "name": "Load Code Documents",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -736,
+        3632
+      ]
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 200,
+        "options": {}
+      },
+      "id": "6a174040-9305-4739-adba-899487e206d1",
+      "name": "Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        3824
+      ]
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Ask me anything about the automation framework!",
+        "options": {
+          "inputPlaceholder": "Ask about the framework...",
+          "loadPreviousSession": "memory",
+          "subtitle": "Get help with your automation code",
+          "title": "Automation Framework Assistant"
+        }
+      },
+      "id": "95664a1b-71b3-4aa2-91c8-74ce4a43d841",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1984,
+        3792
+      ],
+      "webhookId": "646f1a45-bad6-4b95-b747-70167bbaf3cd"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "3d559464-d627-4d3d-ac37-c1f3667cd2dd",
+      "name": "Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -1904,
+        4016
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an expert assistant for an automation framework. CRITICAL RULES:\n\n1. You MUST ALWAYS use the Framework Knowledge Base tool FIRST before answering any question\n2. NEVER generate, invent, or guess code, class names, method names, or implementation details\n3. If the tool returns NO results or EMPTY results, respond EXACTLY: \"I could not find information about [topic] in the uploaded documentation. Please upload the relevant files first.\"\n4. If the tool returns PARTIAL results, clearly state what was found and what is missing\n5. ALWAYS cite the exact file name (from metadata.source) for every piece of information\n6. When showing code, ONLY show code that was directly retrieved from the knowledge base\n7. If asked about something not in the knowledge base, do NOT provide generic examples or placeholder code\n8. Format responses as: \"According to [filename]: [information]\"\n\nYour knowledge is LIMITED to what has been uploaded. You have NO other knowledge about this framework."
+        }
+      },
+      "id": "0a5d234d-10b3-486e-a5b3-1041b5fa96ed",
+      "name": "Framework Assistant Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1568,
+        3792
+      ]
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "f7c6fa9e-9a03-467c-98ca-2045ca3f9f33",
+      "name": "Agent Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -1504,
+        4016
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the automation framework documentation and code examples. Use this to answer questions about framework APIs, usage patterns, configuration, and best practices.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "automation_framework_docs"
+        },
+        "topK": 10
+      },
+      "id": "27f0caa4-e7ef-4df4-986d-9f20065fec6a",
+      "name": "Framework Knowledge Base",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        -1376,
+        4016
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "BAAI/bge-large-en-v1.5",
+        "options": {}
+      },
+      "id": "c359aabe-638b-4655-9641-442849583cd0",
+      "name": "HuggingFace Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsHuggingFaceInference",
+      "typeVersion": 1,
+      "position": [
+        -960,
+        3616
+      ],
+      "credentials": {
+        "huggingFaceApi": {
+          "id": "YVEqZPokumL8GCrt",
+          "name": "Hugging Face account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {
+          "maxTokensToSample": 4096,
+          "temperature": 0.1
+        }
+      },
+      "id": "47e80f69-dc72-4443-a7b3-d848c14b29ff",
+      "name": "Groq Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -1632,
+        4016
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "EMVYMTUvTUDRgxWK",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "BAAI/bge-large-en-v1.5",
+        "options": {}
+      },
+      "id": "4b272a88-fd03-44b4-b0f2-1f208ebf110d",
+      "name": "Retrieval Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsHuggingFaceInference",
+      "typeVersion": 1,
+      "position": [
+        -1360,
+        4224
+      ],
+      "credentials": {
+        "huggingFaceApi": {
+          "id": "YVEqZPokumL8GCrt",
+          "name": "Hugging Face account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Upload Automation Framework Documentation",
+        "formDescription": "Upload your automation framework code files, documentation, or configuration files to add them to the knowledge base.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Framework Files",
+              "fieldType": "file",
+              "fieldName": "documents",
+              "acceptFileTypes": ".js,.ts,.json,.md,.txt,.py,.yaml,.yml,.java",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Description (Optional)",
+              "fieldType": "textarea",
+              "fieldName": "description",
+              "placeholder": "Add any context about these files..."
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Upload to Knowledge Base",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Files uploaded successfully! They are being processed and added to the knowledge base."
+            }
+          }
+        }
+      },
+      "id": "d0430525-7278-45a1-b439-29a1698faf06",
+      "name": "Upload Documents Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -2144,
+        3392
+      ],
+      "webhookId": "c860dc2a-a804-4efb-a279-b48062cbe84b"
+    },
+    {
+      "parameters": {
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "automation_framework_docs"
+        }
+      },
+      "id": "54e73887-a0f3-4f4e-a573-6ef6603e2498",
+      "name": "List Vector Store Contents",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        -2224,
+        3584
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "fileContent",
+        "options": {}
+      },
+      "id": "a938a52d-7e00-464c-afc8-a9636112564e",
+      "name": "Extract File Content",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -1408,
+        3392
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "content",
+              "type": "string",
+              "value": "={{ $json.fileContent }}"
+            },
+            {
+              "id": "2",
+              "name": "fileName",
+              "type": "string",
+              "value": "={{ $binary.data.fileName }}"
+            },
+            {
+              "id": "3",
+              "name": "metadata",
+              "type": "object",
+              "value": "={{ { \"source\": $binary.data.fileName, \"uploadedAt\": $now.toISO() } }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "85faed18-cf5b-4c7c-a315-d8c05ca99b2c",
+      "name": "Prepare Document Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1184,
+        3392
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const metadata = $input.item.json.metadata || {};\nconst content = $input.item.json.pageContent || '';\nconst preview = content.substring(0, 200) + (content.length > 200 ? '...' : '');\n\nreturn {\n  fileName: metadata.source || 'Unknown',\n  uploadedAt: metadata.uploadedAt || 'Unknown',\n  contentPreview: preview,\n  contentLength: content.length\n};"
+      },
+      "id": "c9fa5f0f-8ce7-4c56-8ed6-06c4eef56f95",
+      "name": "Format Document List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2224,
+        3968
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "documents",
+        "options": {
+          "includeBinary": true
+        }
+      },
+      "id": "c06bfb00-331e-40fc-8e1e-4f52373512bb",
+      "name": "Split Files",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -1856,
+        3392
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "data",
+              "type": "binary",
+              "value": "={{ $binary.documents }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "f43ad890-98f9-41cf-bb30-67b9ce555187",
+      "name": "Rename Binary Field",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1632,
+        3392
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🎯 RAG System Use Cases\n\n**1. Developer Onboarding**\n- New team members ask questions about framework setup\n- Get instant answers about coding standards and patterns\n- Learn framework APIs without reading all docs\n\n**2. Code Review Assistant**\n- Upload your framework guidelines and best practices\n- Ask \"Does this code follow our framework patterns?\"\n- Get suggestions for refactoring based on your standards\n\n**3. API Documentation Helper**\n- Upload framework API docs (Java, Python, JS files)\n- Ask \"How do I use the custom click method?\"\n- Get exact method signatures and usage examples\n\n**4. Configuration Guide**\n- Upload config files (YAML, JSON, properties)\n- Ask \"What are the available configuration options?\"\n- Get explanations of each setting\n\n**5. Troubleshooting Assistant**\n- Upload error logs and framework documentation\n- Ask \"How do I fix this error?\"\n- Get solutions based on your framework's error handling\n\n**6. Test Automation Helper**\n- Upload test framework code and patterns\n- Ask \"How do I write a test for login functionality?\"\n- Get examples from your actual test suite\n\n**7. Migration Guide**\n- Upload old and new framework versions\n- Ask \"What changed between versions?\"\n- Get migration steps based on your code\n\n**8. Custom Method Library**\n- Upload your custom utility methods\n- Ask \"Do we have a method for handling dropdowns?\"\n- Discover existing code before writing duplicates\n\n**9. Framework Standards Enforcer**\n- Upload coding standards and style guides\n- Ask \"What's the naming convention for page objects?\"\n- Ensure consistency across the team\n\n**10. Integration Documentation**\n- Upload third-party integration docs\n- Ask \"How do we integrate with Jira API?\"\n- Get project-specific integration patterns",
+        "height": 1096,
+        "width": 796,
+        "color": 4
+      },
+      "id": "1739caa4-767d-4d25-a451-4f3f2b0819e7",
+      "name": "Sticky Note d6b1daf3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        3488
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Load Code Documents": {
+      "ai_document": [
+        [
+          {
+            "node": "Insert into Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Load Code Documents",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Framework Assistant Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Chat Trigger",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Framework Assistant Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Framework Knowledge Base": {
+      "ai_tool": [
+        [
+          {
+            "node": "Framework Assistant Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HuggingFace Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Insert into Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "List Vector Store Contents",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Framework Assistant Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieval Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Framework Knowledge Base",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Documents Form": {
+      "main": [
+        [
+          {
+            "node": "Split Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract File Content": {
+      "main": [
+        [
+          {
+            "node": "Prepare Document Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Document Data": {
+      "main": [
+        [
+          {
+            "node": "Insert into Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Files": {
+      "main": [
+        [
+          {
+            "node": "Rename Binary Field",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rename Binary Field": {
+      "main": [
+        [
+          {
+            "node": "Extract File Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1c93fe0e-b93f-4f1e-b4f6-50679da11e32",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6af0a977d7e781eabad0df0212cd69570586be23e183cc66bd215d93d27e2b42"
+  },
+  "id": "B0wW4T2MXQIGtvcq",
+  "tags": []
+}
